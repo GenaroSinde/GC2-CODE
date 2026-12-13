@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Aquí cambia el nombre de la pestaña -->
+    <title>GC2 Code</title>
+    <style>
+        /* --- ESTILOS DE LA APP --- */
+        body {
+            background-color: #1e1e1e;
+            color: #ffffff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            touch-action: manipulation; 
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #555;
+            color: #fff;
+            font-size: 18px;
+            padding: 10px 0;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-bottom: 2px solid #00bfa5; 
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: #2d2d2d;
+            border-radius: 0 0 4px 4px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            max-height: 200px; 
+            overflow-y: auto; 
+        }
+
+        .dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            border-bottom: 1px solid #444;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover, .dropdown-item:active {
+            background-color: #3d3d3d;
+        }
+
+        .buttons {
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            background-color: transparent;
+            border: 1px solid #333;
+            color: #7c4dff; 
+            padding: 12px;
+            font-size: 16px;
+            text-align: left;
+            border-radius: 4px;
+            cursor: pointer;
+            width: fit-content;
+            min-width: 120px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: rgba(124, 77, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Aquí cambia el texto grande de arriba -->
+    <h1>GC2 Code</h1>
+
+    <div class="input-group">
+        <input type="text" id="input1" placeholder="Location 1" autocomplete="off">
+        <div class="dropdown" id="dropdown1"></div>
+    </div>
+    <div class="input-group">
+        <input type="text" id="input2" placeholder="Location 2" autocomplete="off">
+        <div class="dropdown" id="dropdown2"></div>
+    </div>
+    <div class="input-group">
+        <input type="text" id="input3" placeholder="Location 3" autocomplete="off">
+        <div class="dropdown" id="dropdown3"></div>
+    </div>
+    <div class="input-group">
+        <input type="text" id="input4" placeholder="Location 4" autocomplete="off">
+        <div class="dropdown" id="dropdown4"></div>
+    </div>
+
+    <div class="buttons">
+        <button id="btnClear">CLEAR</button>
+        <button id="btnExit">EXIT</button>
+    </div>
+
+    <script>
+        // --- TU BASE DE DATOS COMPLETA ---
+        const baseDeDatos = [
+            "ABORT 002", "AC 003", "ACCESS 004", "ALARM 005", "AND 006", "ANNOUNCEMENT 007", "AREA 008", "ARM 009", "ARMED 010", "ARMING 011", "AT 012", "ATTIC 013", "AUDIO 014", "AUTO 015", "AUTOMATION 016", "AUXILIARY 017", "AWAY 018", "BABY’S 019", "BACK 020", "BASEMENT 021", "BATHROOM 022", "BATTERY 023", "BEDROOM 024", "BONUS 025", "BREAK 026", "BUTTON 027", "BYPASS 028", "BYPASSED 029", "CABINET 030", "CANCEL 031", "CARBON MONOXIDE 032", "CELLAR 033", "CELLULAR 034", "CELL RADIO 035", "CENTER 036", "CHECK 037", "CHEST 038", "CHILDREN’S 039", "CHIME 040", "CLOSET 041", "CODE 042", "COMMUNICATIONS 043", "COMPUTER 044", "CONTROL 045", "COOL 046", "CRAWL 047", "CURRENT 048", "DAY 049", "DEGREES 050", "DEN 051", "DETECTOR 052", "DIM 053", "DINING 054", "DISARM 055", "DISARMED 056", "DOCK 057", "DOOR 058", "DOWNSTAIRS 059", "DRIVEWAY 060", "EAST 061", "EIGHT 062", "EIGHTEEN 063", "EIGHTY 064", "ELECTRIC 065", "ELEVEN 066", "EMERGENCY 067", "ENTER 068", "ENTRANCE 069", "ENTRY 070", "ERROR 071", "EXERCISE 072", "EXIT 073", "EXIT NOW 074", "EXTERIOR 075", "EXTERNAL 076", "FAILURE 077", "FAMILY 078", "FAN 079", "FIFTEEN 080", "FIFTY 081", "FIRE 082", "FIRE ALERT 083", "FIRE DETECTOR 084", "FIRST 085", "FIVE 086", "FLOOD 087", "FLOOR 088", "FLUID 089", "FOIL 090", "FOR 091", "FORTY 092", "FOUR 093", "FOURTEEN 094", "FOURTH 095", "FREEZE 096", "FREEZER 097", "FRONT 098", "FURNACE 099", "GAME 100", "GARAGE 101", "GAS 102", "GLASS 103", "GLASS BREAK 104", "GUEST 105", "GUN 106", "HALL 107", "HALLWAY 108", "HANGING 109", "HANGUP 110", "HEAT 111", "HIGH 112", "HOME 113", "HOUSE 114", "ICE 115", "INSIDE 116", "INSTANT 117", "INTERIOR 118", "INTRUSION 119", "IS 120", "KEY 121", "KEYFOB 122", "KEYPAD 123", "KIDS 124", "KITCHEN 125", "LAUNDRY 126", "LEFT 127", "LEVEL 128", "LIBRARY 129", "LIGHT 130", "LIGHTS 131", "LIQUOR 132", "LIVING 133", "LOADING 134", "LOCK 135", "LOFT 136", "LOW 137", "MAIN 138", "MAINTENANCE 139", "MASTER 140", "MEDICAL 141", "MEDICINE 142", "MENU 143", "MIDDLE 144", "MONITOR 145", "MOTION 146", "MOTION DETECTOR 147", "MUD 148", "NINE 149", "NINETEEN 150", "NINETY 151", "NORTH 152", "NOT 153", "NOT READY 154", "NO DELAY 155", "NO ENTRY DELAY 156", "NURSERY 157", "OFF 158", "OFFICE 159", "ON 160", "ONE 161", "ONE HUNDRED 162", "OUTPUT 163", "OUTSIDE 164", "PANEL 165", "PANIC 166", "PANTRY 167", "PATIO 168", "PERIMETER 169", "PHONE LINE 170", "PLAY 171", "POLICE 172", "POOL 173", "POUND 174", "POWER 175", "PRESS 176", "PREVIOUS 177", "PUMP 178", "RADIO 179", "READY 180", "REAR 181", "RELAY 182", "REMOTE 183", "REPEAT 184", "RF JAM 185", "RIGHT 186", "ROOM 187", "SAFE 188", "SECOND 189", "SECURITY 190", "SENSOR 191", "SENSORS 192", "SESSION 193", "SET 194", "SEVEN 195", "SEVENTEEN 196", "SEVENTY 197", "SHED 198", "SHOP 199", "SIDE 200", "SILENT 201", "SIREN 202", "SIX 203", "SIXTEEN 204", "SIXTY 205", "SKYLIGHT 206", "SLIDING 207", "SMOKE 208", "SOUNDER 209", "SOUTH 210", "SPARE 212", "STAIRS 213", "STAR 214", "STATUS 215", "STAY 216", "STOP 217", "STORAGE 218", "STUDY 219", "SUMP 220", "SUPERVISION 221", "SYSTEM 222", "TAMPER 223", "TEMPERATURE 224", "TEN 225", "TERMINATED 226", "THERMOSTAT 227", "THIRD 228", "THIRTEEN 229", "THIRTY 230", "THREE 231", "TO 232", "TOOL 233", "TRANSMITTED 234", "TRANSMITTER 235", "TROUBLE 236", "TURN 237", "TWELVE 238", "TWENTY 239", "TWO 240", "UNLOCK 241", "UPPER 242", "UPSTAIRS 243", "USER 244", "UTILITY 245", "VALVE 246", "VOICE 247", "WALL 248", "WATER 249", "WEST 250", "WINDOW 251", "WIRELESS 252", "YARD 253", "ZERO 254", "ZONE 255", "BALCONY 256", "COURTYARD 257", "DECK 258", "DETACHED 259", "OVERHEAD 260", "REFRIGERATOR 261", "SERVICE 262", "WAREHOUSE 263", "GATE 264", "APARTMENT 265", "FOYER 266", "TV 267", "VIDEO 268", "PORCH 269", "CORNER 270", "BELL 271", "BOY’S 272", "CAMERA 273", "CAVE 274", "DAUGHTERS 275", "DAUGHTER’S 276", "DOORBELL 277", "GIRL’S 278", "IMAGE 279", "IMAGE SENSOR 280", "MAIN 281", "SON’S 282", "SUN 283", "THEATER 284", "WING 285", "SWITCH 286"
+        ];
+
+        // --- LÓGICA DE AUTOCOMPLETADO ---
+        function configurarInput(numInput) {
+            const input = document.getElementById(`input${numInput}`);
+            const dropdown = document.getElementById(`dropdown${numInput}`);
+
+            input.addEventListener('input', (e) => {
+                const texto = e.target.value.toUpperCase(); 
+                dropdown.innerHTML = ''; 
+
+                if (texto.trim().length === 0) {
+                    dropdown.classList.remove('active');
+                    return;
+                }
+
+                const coincidencias = baseDeDatos.filter(item => item.includes(texto));
+
+                if (coincidencias.length > 0) {
+                    coincidencias.forEach(codigo => {
+                        const item = document.createElement('div');
+                        item.className = 'dropdown-item';
+                        item.textContent = codigo;
+                        
+                        item.addEventListener('click', () => {
+                            input.value = codigo;
+                            dropdown.classList.remove('active');
+                            input.blur(); 
+                        });
+
+                        dropdown.appendChild(item);
+                    });
+                    dropdown.classList.add('active');
+                } else {
+                    dropdown.classList.remove('active');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.remove('active');
+                }
+            });
+        }
+
+        configurarInput(1);
+        configurarInput(2);
+        configurarInput(3);
+        configurarInput(4);
+
+        // --- FUNCIÓN PARA LIMPIAR CAMPOS ---
+        function limpiarCampos() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`input${i}`).value = '';
+                document.getElementById(`dropdown${i}`).classList.remove('active');
+            }
+        }
+
+        // --- BOTÓN CLEAR ---
+        document.getElementById('btnClear').addEventListener('click', limpiarCampos);
+
+        // --- BOTÓN EXIT (Limpia y sale) ---
+        document.getElementById('btnExit').addEventListener('click', () => {
+            limpiarCampos(); 
+            window.close(); 
+            setTimeout(() => { 
+                window.location.href = "about:blank"; 
+            }, 150);
+        });
+    </script>
+</body>
+</html>
